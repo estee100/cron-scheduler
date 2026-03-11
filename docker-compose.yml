@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cron_scheduler
+      POSTGRES_USER: cron
+      POSTGRES_PASSWORD: cron
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cron -d cron_scheduler"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  scheduler:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cron_scheduler
+      SPRING_DATASOURCE_USERNAME: cron
+      SPRING_DATASOURCE_PASSWORD: cron
+      REDIS_HOST: redis
+      SPRING_PROFILES_ACTIVE: scheduler
+    ports:
+      - "8080:8080"
+
+  worker:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cron_scheduler
+      SPRING_DATASOURCE_USERNAME: cron
+      SPRING_DATASOURCE_PASSWORD: cron
+      REDIS_HOST: redis
+      SPRING_PROFILES_ACTIVE: worker
+

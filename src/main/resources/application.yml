@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: cron-scheduler
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/cron_scheduler}
+    username: ${SPRING_DATASOURCE_USERNAME:cron}
+    password: ${SPRING_DATASOURCE_PASSWORD:cron}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+scheduler:
+  poll-interval-ms: 5000
+
+worker:
+  poll-interval-ms: 1000
+  max-backoff-seconds: 30
+
+queue:
+  # queue.type can be "redis" or "sqs"
+  type: redis
+  executions-key: job-executions
+  sqs:
+    # When using SQS, set these via environment variables or profiles
+    queue-url: ${QUEUE_SQS_URL:}
+    region: ${QUEUE_SQS_REGION:us-west-2}
+
